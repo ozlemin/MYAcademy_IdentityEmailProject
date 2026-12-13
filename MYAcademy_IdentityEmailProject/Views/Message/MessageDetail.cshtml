@@ -1,0 +1,94 @@
+@using System.Globalization
+@model MessageDetailViewModel
+@{
+    ViewData["Title"] = Model.Subject;
+    Layout = "~/Views/MessageLayout/Index.cshtml";
+    var tr = new CultureInfo("tr-TR");
+}
+
+<main class="inbox-container">
+    <div class="inbox-header">
+        <div>
+            <h1 class="inbox-title">
+                @Model.Subject
+                @if (!string.IsNullOrEmpty(Model.CurrentCategoryName))
+                {
+                    <span class="inbox-stat">@Model.CurrentCategoryName</span>
+                }
+            </h1>
+            <p class="inbox-subtitle">@Model.SendDate.ToString("dd MMMM yyyy HH:mm", tr)</p>
+        </div>
+
+        <a asp-controller="Message" asp-action="@(Model.IsReceiver ? "Inbox" : "Sendbox")" class="btn btn-app btn-app-light d-inline-flex align-items-center gap-2 text-decoration-none">
+            <i class="bi bi-arrow-left"></i> Listeye Dön
+        </a>
+    </div>
+
+    <section class="inbox-panel">
+        <div class="inbox-toolbar flex-wrap gap-2 py-2" style="height:auto;">
+            <a asp-controller="Message" asp-action="CreateMessage" asp-route-replyToId="@Model.MessageId" class="btn btn-sm btn-outline-success">
+                <i class="bi bi-reply me-1"></i> Yanıtla
+            </a>
+            <a asp-controller="Message" asp-action="CreateMessage" asp-route-forwardId="@Model.MessageId" class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-forward me-1"></i> İlet
+            </a>
+
+            <form asp-controller="Message" asp-action="ToggleStar" asp-route-id="@Model.MessageId" method="post" class="d-inline">
+                <button type="submit" class="btn btn-sm btn-outline-warning text-dark">
+                    <i class="bi @(Model.IsStarred ? "bi-star-fill text-warning" : "bi-star") me-1"></i>
+                    @(Model.IsStarred ? "Yıldızı Kaldır" : "Yıldızla")
+                </button>
+            </form>
+
+            @if (Model.IsReceiver)
+            {
+                <form asp-controller="Message" asp-action="ToggleRead" asp-route-id="@Model.MessageId" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-sm btn-outline-secondary">
+                        <i class="bi bi-envelope me-1"></i> Okunmadı Yap
+                    </button>
+                </form>
+            }
+
+            <form asp-controller="Message" asp-action="AssignCategory" asp-route-id="@Model.MessageId" method="post" class="d-inline-flex align-items-center gap-1 ms-auto">
+                <select name="categoryId" class="form-select form-select-sm" style="width:auto;" onchange="this.form.submit()">
+                    @foreach (var cat in Model.AvailableCategories)
+                    {
+                        <option value="@cat.CategoryId" selected="@(Model.CurrentCategoryId == cat.CategoryId ? "selected" : null)">@cat.CategoryName</option>
+                    }
+                </select>
+            </form>
+
+            @if (!Model.IsDeleted)
+            {
+                <form asp-controller="Message" asp-action="MoveToTrash" asp-route-id="@Model.MessageId" method="post" class="d-inline">
+                    <input type="hidden" name="returnAction" value="@(Model.IsReceiver ? "Inbox" : "Sendbox")" />
+                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                        <i class="bi bi-trash3 me-1"></i> Sil
+                    </button>
+                </form>
+            }
+        </div>
+
+        <div class="p-4">
+            <div class="d-flex align-items-center gap-3 pb-3 mb-3 border-bottom">
+                @if (!string.IsNullOrWhiteSpace(Model.SenderImageUrl))
+                {
+                    <img src="@Model.SenderImageUrl" alt="@Model.SenderName" class="rounded-circle" style="width:44px;height:44px;object-fit:cover;" />
+                }
+                else
+                {
+                    <span class="mail-avatar avatar-sage" style="width:44px;height:44px;font-size:15px;">@Model.SenderInitials</span>
+                }
+                <div class="flex-grow-1">
+                    <div class="fw-semibold">@Model.SenderName <span class="text-muted fw-normal small">&lt;@Model.SenderEmail&gt;</span></div>
+                    <div class="text-muted small">Alıcı: @Model.ReceiverName &lt;@Model.ReceiverEmail&gt;</div>
+                </div>
+                <div class="text-muted small text-end">
+                    @Model.SendDate.ToString("dd MMM yyyy, HH:mm", tr)
+                </div>
+            </div>
+
+            <div class="lh-lg" style="white-space: pre-wrap; color: var(--text);">@Model.MessageDetail</div>
+        </div>
+    </section>
+</main>

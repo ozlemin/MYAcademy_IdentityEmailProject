@@ -1,0 +1,113 @@
+@model ProfileIndexViewModel
+@{
+    ViewData["Title"] = "Profilim";
+    Layout = "~/Views/MessageLayout/Index.cshtml";
+}
+
+<main class="inbox-container">
+    <div class="inbox-header">
+        <div>
+            <h1 class="inbox-title">Profil Yönetimi</h1>
+            <p class="inbox-subtitle">Kişisel bilgilerinizi, profil fotoğrafınızı ve hesap şifrenizi güncelleyin.</p>
+        </div>
+    </div>
+
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 px-3 small" style="display:@(ViewData.ModelState.ErrorCount > 0 && ViewData.ModelState[string.Empty]?.Errors.Count > 0 ? "block" : "none")"></div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <section class="inbox-panel p-4 h-100">
+                <h2 class="h6 fw-bold mb-3">Kullanıcı Bilgileri</h2>
+
+                <form method="post" asp-controller="Profile" asp-action="UpdateProfile" enctype="multipart/form-data">
+                    <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
+                        @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+                        {
+                            <img src="@Model.ImageUrl" alt="@Model.Name" class="rounded-circle border" style="width:72px;height:72px;object-fit:cover;" />
+                        }
+                        else
+                        {
+                            <span class="user-avatar" style="width:72px;height:72px;font-size:22px;">
+                                @((Model.Name.FirstOrDefault().ToString() + Model.Surname.FirstOrDefault().ToString()).ToUpper())
+                            </span>
+                        }
+                        <div class="flex-grow-1">
+                            <label asp-for="ProfileImage" class="form-label fw-semibold mb-1">Profil Fotoğrafı Yükle</label>
+                            <input asp-for="ProfileImage" type="file" accept=".jpg,.jpeg,.png,.webp" class="form-control form-control-sm" />
+                            <span asp-validation-for="ProfileImage" class="text-danger small"></span>
+                            <div class="form-text">JPG, PNG veya WEBP (en fazla 2 MB)</div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-6">
+                            <label class="form-label fw-semibold">Kullanıcı Adı</label>
+                            <input type="text" class="form-control bg-light" value="@Model.Username" readonly />
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label fw-semibold">E-posta Adresi</label>
+                            <input type="text" class="form-control bg-light" value="@Model.Email" readonly />
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-6">
+                            <label asp-for="Name" class="form-label fw-semibold">Ad</label>
+                            <input asp-for="Name" class="form-control" />
+                            <span asp-validation-for="Name" class="text-danger small"></span>
+                        </div>
+                        <div class="col-sm-6">
+                            <label asp-for="Surname" class="form-label fw-semibold">Soyad</label>
+                            <input asp-for="Surname" class="form-control" />
+                            <span asp-validation-for="Surname" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Description" class="form-label fw-semibold">Hakkımda / İmza</label>
+                        <textarea asp-for="Description" rows="3" class="form-control" placeholder="Kısa açıklama veya e-posta imzası..."></textarea>
+                        <span asp-validation-for="Description" class="text-danger small"></span>
+                    </div>
+
+                    <button type="submit" class="btn text-white px-4" style="background:#4D7A5B;">
+                        <i class="bi bi-check2-circle me-1"></i> Bilgileri Kaydet
+                    </button>
+                </form>
+            </section>
+        </div>
+
+        <div class="col-lg-5">
+            <section class="inbox-panel p-4 h-100">
+                <h2 class="h6 fw-bold mb-3">Şifre Değiştir</h2>
+
+                <form method="post" asp-controller="Profile" asp-action="ChangePassword">
+                    <div class="mb-3">
+                        <label asp-for="PasswordModel.CurrentPassword" class="form-label fw-semibold">Mevcut Şifre</label>
+                        <input asp-for="PasswordModel.CurrentPassword" type="password" class="form-control" />
+                        <span asp-validation-for="PasswordModel.CurrentPassword" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="PasswordModel.NewPassword" class="form-label fw-semibold">Yeni Şifre</label>
+                        <input asp-for="PasswordModel.NewPassword" type="password" class="form-control" />
+                        <span asp-validation-for="PasswordModel.NewPassword" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="PasswordModel.ConfirmNewPassword" class="form-label fw-semibold">Yeni Şifre Tekrar</label>
+                        <input asp-for="PasswordModel.ConfirmNewPassword" type="password" class="form-control" />
+                        <span asp-validation-for="PasswordModel.ConfirmNewPassword" class="text-danger small"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-outline-dark px-4">
+                        <i class="bi bi-shield-lock me-1"></i> Şifreyi Güncelle
+                    </button>
+                </form>
+            </section>
+        </div>
+    </div>
+</main>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

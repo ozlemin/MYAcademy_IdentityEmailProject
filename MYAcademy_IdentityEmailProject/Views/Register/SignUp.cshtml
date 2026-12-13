@@ -1,0 +1,57 @@
+﻿@model UserRegisterViewModel
+@{
+    ViewData["Title"] = "Kayıt Ol";
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+}
+
+<h1 class="auth-title">Hesap Oluştur</h1>
+<p class="auth-subtitle">Kurumsal mesajlaşmaya başlamak için bilgilerinizi girin.</p>
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 px-3 small" style="display:@(ViewData.ModelState.ErrorCount > 0 && ViewData.ModelState[string.Empty]?.Errors.Count > 0 ? "block" : "none")"></div>
+
+<form method="post" asp-action="SignUp" asp-controller="Register">
+    <div class="row g-2 mb-3">
+        <div class="col-sm-6">
+            <label asp-for="Name" class="form-label">Adınız</label>
+            <input asp-for="Name" class="form-control" placeholder="Ahmet" />
+            <span asp-validation-for="Name" class="text-danger small"></span>
+        </div>
+        <div class="col-sm-6">
+            <label asp-for="Surname" class="form-label">Soyadınız</label>
+            <input asp-for="Surname" class="form-control" placeholder="Yılmaz" />
+            <span asp-validation-for="Surname" class="text-danger small"></span>
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Username" class="form-label">Kullanıcı Adı</label>
+        <input asp-for="Username" class="form-control" placeholder="ahmetyilmaz" />
+        <span asp-validation-for="Username" class="text-danger small"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Email" class="form-label">E-posta Adresi</label>
+        <input asp-for="Email" type="email" class="form-control" placeholder="ahmet@ornek.com" />
+        <span asp-validation-for="Email" class="text-danger small"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Password" class="form-label">Şifre</label>
+        <input asp-for="Password" type="password" class="form-control" placeholder="En az 6 karakter (büyük, küçük harf, rakam)" />
+        <span asp-validation-for="Password" class="text-danger small"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="ConfirmPassword" class="form-label">Şifre Tekrar</label>
+        <input asp-for="ConfirmPassword" type="password" class="form-control" placeholder="Şifrenizi tekrar girin" />
+        <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+    </div>
+
+    <button type="submit" class="btn btn-postane">
+        <i class="bi bi-person-plus me-1"></i> Kayıt Ol
+    </button>
+</form>
+
+<div class="auth-links">
+    Zaten hesabınız var mı? <a asp-controller="Login" asp-action="SignIn">Giriş Yap</a>
+</div>

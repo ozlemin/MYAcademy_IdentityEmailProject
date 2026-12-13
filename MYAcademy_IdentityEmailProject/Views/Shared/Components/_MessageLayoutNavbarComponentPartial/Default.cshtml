@@ -1,0 +1,57 @@
+﻿@model NavbarUserViewModel
+
+<header class="app-navbar">
+    <button type="button" class="icon-btn" id="sidebarToggle" aria-label="Menüyü aç/kapat">
+        <i class="bi bi-layout-sidebar"></i>
+    </button>
+
+    <form class="navbar-search" role="search" asp-controller="Message" asp-action="Inbox" method="get">
+        <i class="bi bi-search"></i>
+        <input type="search" name="q" value="@Context.Request.Query["q"]" placeholder="Gelen kutusunda ara…" aria-label="Genel arama">
+    </form>
+
+    <div class="navbar-actions">
+        <a asp-controller="Message" asp-action="Inbox" class="icon-btn" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="Gelen Kutusu" aria-label="Gelen Kutusu">
+            <i class="bi bi-envelope"></i>
+        </a>
+        <a asp-controller="Dashboard" asp-action="Index" class="icon-btn" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="Dashboard" aria-label="Dashboard">
+            <i class="bi bi-bar-chart"></i>
+        </a>
+
+        <span class="navbar-divider"></span>
+
+        <div class="dropdown">
+            <button type="button" class="user-toggle dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+                {
+                    <img src="@Model.ImageUrl" alt="@Model.FullName" class="user-avatar" style="object-fit:cover;" />
+                }
+                else
+                {
+                    <span class="user-avatar">@Model.Initials</span>
+                }
+                <span class="d-none d-md-block">
+                    <span class="user-name">@Model.FullName</span>
+                    <span class="user-email">@Model.Email</span>
+                </span>
+                <i class="bi bi-chevron-down d-none d-md-inline"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+                <li class="dropdown-header-user">
+                    <span class="user-name">@Model.FullName</span>
+                    <span class="user-email">@Model.Email</span>
+                </li>
+                <li><a class="dropdown-item" asp-controller="Profile" asp-action="Index"><i class="bi bi-person"></i>Profilim</a></li>
+                <li><a class="dropdown-item" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-grid"></i>Dashboard</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                    <form asp-controller="Login" asp-action="Logout" method="post" class="m-0">
+                        <button type="submit" class="dropdown-item item-logout border-0 bg-transparent w-100 text-start">
+                            <i class="bi bi-box-arrow-right"></i>Çıkış Yap
+                        </button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    </div>
+</header>

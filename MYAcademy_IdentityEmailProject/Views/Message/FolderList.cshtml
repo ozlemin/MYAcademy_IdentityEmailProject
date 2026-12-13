@@ -1,0 +1,6 @@
+@model MessageFolderViewModel
+@{
+    ViewData["Title"] = Model.Title;
+    Layout = "~/Views/MessageLayout/Index.cshtml";
+}
+<partial name="_MessageFolderPartial" model="Model" />

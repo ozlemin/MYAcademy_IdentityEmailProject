@@ -1,0 +1,65 @@
+@model ConfirmEmailViewModel
+@{
+    ViewData["Title"] = "E-posta Doğrulama";
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+    var remainingSeconds = Model.ExpireTimeUtc.HasValue
+        ? Math.Max(0, (int)(Model.ExpireTimeUtc.Value - DateTime.UtcNow).TotalSeconds)
+        : 0;
+}
+
+<h1 class="auth-title">E-posta Doğrulama</h1>
+<p class="auth-subtitle">
+    <strong>@Model.Email</strong> adresine gönderilen 6 haneli doğrulama kodunu girin.
+</p>
+
+<div class="d-flex align-items-center justify-content-between rounded-3 px-3 py-2 mb-3" style="background:#F1F6F2; color:#4D7A5B; font-size:13px;">
+    <span><i class="bi bi-clock me-1"></i>Kalan süre</span>
+    <strong id="countdown">@TimeSpan.FromSeconds(remainingSeconds).ToString(@"mm\:ss")</strong>
+</div>
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 px-3 small" style="display:@(ViewData.ModelState.ErrorCount > 0 && ViewData.ModelState[string.Empty]?.Errors.Count > 0 ? "block" : "none")"></div>
+
+<form method="post" asp-action="ConfirmEmail" asp-controller="Register">
+    <input type="hidden" asp-for="Email" />
+    <div class="mb-3">
+        <label asp-for="Code" class="form-label">6 Haneli Doğrulama Kodu</label>
+        <input asp-for="Code" type="number" class="form-control text-center fw-bold fs-5" placeholder="123456" maxlength="6" />
+        <span asp-validation-for="Code" class="text-danger small"></span>
+    </div>
+
+    <button type="submit" class="btn btn-postane">
+        <i class="bi bi-check2-circle me-1"></i> Hesabı Doğrula
+    </button>
+</form>
+
+<form method="post" asp-action="ResendCode" asp-controller="Register" class="mt-2">
+    <input type="hidden" name="email" value="@Model.Email" />
+    <button type="submit" class="btn btn-outline-secondary w-100 btn-sm">
+        <i class="bi bi-arrow-repeat me-1"></i> Yeni Kod Gönder
+    </button>
+</form>
+
+<div class="auth-links">
+    <a asp-controller="Login" asp-action="SignIn">Giriş ekranına dön</a>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            let seconds = @remainingSeconds;
+            const el = document.getElementById('countdown');
+            if (!el) return;
+            const timer = setInterval(function () {
+                if (seconds <= 0) {
+                    el.textContent = "Süre doldu";
+                    clearInterval(timer);
+                    return;
+                }
+                seconds--;
+                const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+                const s = String(seconds % 60).padStart(2, '0');
+                el.textContent = m + ":" + s;
+            }, 1000);
+        })();
+    </script>
+}
