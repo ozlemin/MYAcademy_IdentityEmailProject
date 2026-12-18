@@ -16,7 +16,7 @@ namespace MYAcademy_IdentityEmailProject.Controllers
                 IconClass = "bi-shield-lock",
                 BadgeText = "Hata 401",
                 Title = "Kimlik doğrulama gerekli",
-                Description = "Bu sayfayı görüntüleyebilmek için önce Postane hesabınıza giriş yapmanız gerekmektedir."
+                Description = "Bu sayfayı görüntüleyebilmek için önce Zelora hesabınıza giriş yapmanız gerekmektedir."
             });
         }
 

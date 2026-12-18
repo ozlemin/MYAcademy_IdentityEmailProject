@@ -11,6 +11,11 @@
     </form>
 
     <div class="navbar-actions">
+        <button type="button" class="theme-toggle-pill me-1" id="themeToggleBtn" aria-label="Temayı değiştir">
+            <i class="bi bi-moon-stars" id="themeToggleIcon"></i>
+            <span class="d-none d-sm-inline" id="themeToggleText">Karanlık</span>
+        </button>
+
         <a asp-controller="Message" asp-action="Inbox" class="icon-btn" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="Gelen Kutusu" aria-label="Gelen Kutusu">
             <i class="bi bi-envelope"></i>
         </a>
@@ -43,6 +48,7 @@
                 </li>
                 <li><a class="dropdown-item" asp-controller="Profile" asp-action="Index"><i class="bi bi-person"></i>Profilim</a></li>
                 <li><a class="dropdown-item" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-grid"></i>Dashboard</a></li>
+                <li><a class="dropdown-item" asp-controller="Message" asp-action="CreateMessage"><i class="bi bi-pencil-square"></i>Yeni Mesaj</a></li>
                 <li><hr class="dropdown-divider"></li>
                 <li>
                     <form asp-controller="Login" asp-action="Logout" method="post" class="m-0">

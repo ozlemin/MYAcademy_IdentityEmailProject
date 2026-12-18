@@ -65,7 +65,7 @@ namespace MYAcademy_IdentityEmailProject.Controllers
                 await _emailService.SendEmailAsync(
                     appUser.Email,
                     $"{appUser.Name} {appUser.Surname}",
-                    "Postane - E-posta Doğrulama Kodu",
+                    "Zelora - E-posta Doğrulama Kodu",
                     $"Merhaba {appUser.Name},\n\nHesabınızı doğrulamak için 6 haneli kodunuz: {validationCode}\nBu kod 3 dakika geçerlidir.");
                 TempData["SuccessMessage"] = "Doğrulama kodu e-posta adresinize gönderildi.";
             }
@@ -177,7 +177,7 @@ namespace MYAcademy_IdentityEmailProject.Controllers
                 await _emailService.SendEmailAsync(
                     user.Email!,
                     $"{user.Name} {user.Surname}",
-                    "Postane - Yeni Doğrulama Kodunuz",
+                    "Zelora - Yeni Doğrulama Kodunuz",
                     $"Merhaba {user.Name},\n\nYeni 6 haneli doğrulama kodunuz: {newCode}\nBu kod 3 dakika geçerlidir.");
                 TempData["SuccessMessage"] = "Yeni doğrulama kodu e-posta adresinize gönderildi.";
             }

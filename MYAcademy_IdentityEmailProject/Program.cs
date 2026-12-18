@@ -66,32 +66,6 @@ app.UseStatusCodePagesWithReExecute("/ErrorPages/Page{0}", "?statusCode={0}");
 app.UseRouting();
 
 app.UseAuthentication();
-
-// =========================================================================
-// GEÇİCİ TASARIM ÖNİZLEME MODU (Mail/Giriş olmadan tasarımları gezmek için)
-// Mail ayarlarını tamamladıktan sonra bu bloğu yorum satırına alabilirsiniz.
-// =========================================================================
-app.Use(async (context, next) =>
-{
-    var path = context.Request.Path.Value ?? string.Empty;
-    var isAuthPage = path.StartsWith("/Login", StringComparison.OrdinalIgnoreCase) ||
-                     path.StartsWith("/Register", StringComparison.OrdinalIgnoreCase);
-
-    if (!isAuthPage && context.User.Identity?.IsAuthenticated != true)
-    {
-        var userManager = context.RequestServices.GetRequiredService<UserManager<AppUser>>();
-        var signInManager = context.RequestServices.GetRequiredService<SignInManager<AppUser>>();
-        var previewUser = await userManager.FindByEmailAsync("umut@gmail.com")
-                          ?? await userManager.Users.FirstOrDefaultAsync();
-        if (previewUser != null)
-        {
-            context.User = await signInManager.CreateUserPrincipalAsync(previewUser);
-        }
-    }
-
-    await next();
-});
-
 app.UseAuthorization();
 
 app.MapStaticAssets();

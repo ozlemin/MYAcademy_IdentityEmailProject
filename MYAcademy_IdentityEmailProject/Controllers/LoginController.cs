@@ -131,7 +131,7 @@ namespace MYAcademy_IdentityEmailProject.Controllers
                     await _emailService.SendEmailAsync(
                         user.Email!,
                         $"{user.Name} {user.Surname}",
-                        "Postane - Şifre Sıfırlama Bağlantısı",
+                        "Zelora - Şifre Sıfırlama Bağlantısı",
                         htmlBody,
                         isHtml: true);
                 }

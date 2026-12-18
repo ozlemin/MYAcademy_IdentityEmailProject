@@ -7,7 +7,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@Model.Title — Postane</title>
+    <title>@Model.Title — Zelora</title>
+    <script>
+        (function () {
+            const saved = localStorage.getItem('postane-theme') || 'light';
+            document.documentElement.setAttribute('data-theme', saved);
+        })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -15,20 +21,34 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <style>
         :root {
-            --app-bg: #F6F4EF;
+            --app-bg: #F5F3FA;
             --surface: #FFFFFF;
-            --surface-soft: #FBFAF7;
-            --border: #E3DED3;
-            --border-soft: #EEEAE2;
-            --text: #2A2925;
-            --text-2: #4F4C45;
-            --text-muted: #8A857B;
-            --sage: #9DBBA4;
-            --sage-strong: #4D7A5B;
-            --sage-hover: #436C50;
-            --sage-soft: #E1ECE3;
+            --surface-soft: #F8F7FC;
+            --border: #E2DDED;
+            --border-soft: #ECE8F3;
+            --text: #211A30;
+            --text-2: #514763;
+            --text-muted: #898197;
+            --sage: #A78BFA;
+            --sage-strong: #7650D9;
+            --sage-hover: #6540C4;
+            --sage-soft: #EAE2FF;
             --radius: 8px;
             --radius-sm: 6px;
+        }
+        [data-theme="dark"] {
+            --app-bg: #0D0B16;
+            --surface: #171321;
+            --surface-soft: #211A30;
+            --border: #342A47;
+            --border-soft: #292238;
+            --text: #F5F3FA;
+            --text-2: #D0C9DF;
+            --text-muted: #9B92AD;
+            --sage: #A78BFA;
+            --sage-strong: #8B5CF6;
+            --sage-hover: #A78BFA;
+            --sage-soft: #30234B;
         }
         * { box-sizing: border-box; }
         body {
@@ -66,15 +86,15 @@
 </head>
 <body>
     <div class="error-page">
-        <a asp-controller="Dashboard" asp-action="Index" class="brand" aria-label="Postane ana sayfa">
+        <a asp-controller="Dashboard" asp-action="Index" class="brand" aria-label="Zelora ana sayfa">
             <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
-                <rect width="32" height="32" rx="8" fill="#4D7A5B" />
+                <rect width="32" height="32" rx="8" fill="#7650D9" />
                 <rect x="7.5" y="10" width="17" height="12.5" rx="2" fill="none" stroke="#FFFFFF" stroke-width="1.8" />
                 <path d="M8.5 11.5 L16 17 L23.5 11.5" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-                <circle cx="24.5" cy="9.5" r="3.5" fill="#F0C9AE" stroke="#4D7A5B" stroke-width="1.5" />
+                <circle cx="24.5" cy="9.5" r="3.5" fill="#D8C8FF" stroke="#7650D9" stroke-width="1.5" />
             </svg>
             <span class="brand-name">
-                Postane
+                Zelora
                 <span class="brand-tagline">Kurumsal E-posta</span>
             </span>
         </a>
@@ -114,7 +134,7 @@
             </nav>
         </main>
 
-        <p class="error-footer mb-0">© 2026 Postane · Kurumsal E-posta Yönetim Sistemi</p>
+        <p class="error-footer mb-0">© 2026 Zelora · Kurumsal E-posta Yönetim Sistemi</p>
     </div>
 
     <script>

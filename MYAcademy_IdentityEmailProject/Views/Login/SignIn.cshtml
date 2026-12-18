@@ -5,36 +5,45 @@
 }
 
 <h1 class="auth-title">Tekrar Hoş Geldiniz</h1>
-<p class="auth-subtitle">Postane hesabınıza giriş yapın.</p>
+<p class="auth-subtitle">Kurumsal Zelora hesabınıza güvenli giriş yapın.</p>
 
 <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 px-3 small" style="display:@(ViewData.ModelState.ErrorCount > 0 && ViewData.ModelState[string.Empty]?.Errors.Count > 0 ? "block" : "none")"></div>
 
 <form method="post" asp-action="SignIn" asp-controller="Login">
     <div class="mb-3">
         <label asp-for="Username" class="form-label">Kullanıcı Adı</label>
-        <input asp-for="Username" class="form-control" placeholder="Kullanıcı adınız" />
+        <div class="input-icon-wrap">
+            <i class="bi bi-person input-leading-icon"></i>
+            <input asp-for="Username" class="form-control" placeholder="Kullanıcı adınız" autocomplete="username" />
+        </div>
         <span asp-validation-for="Username" class="text-danger small"></span>
     </div>
 
     <div class="mb-3">
-        <div class="d-flex justify-content-between align-items-center">
-            <label asp-for="Password" class="form-label">Şifre</label>
-            <a asp-controller="Login" asp-action="ForgotPassword" class="small text-decoration-none" style="color:#4D7A5B;">Şifremi unuttum?</a>
+        <div class="d-flex justify-content-between align-items-center mb-1">
+            <label asp-for="Password" class="form-label mb-0">Şifre</label>
+            <a asp-controller="Login" asp-action="ForgotPassword" class="small accent-link">Şifremi unuttum?</a>
         </div>
-        <input asp-for="Password" type="password" class="form-control" placeholder="••••••••" />
+        <div class="input-icon-wrap">
+            <i class="bi bi-lock input-leading-icon"></i>
+            <input asp-for="Password" id="loginPassword" type="password" class="form-control has-toggle" placeholder="••••••••" autocomplete="current-password" />
+            <button type="button" class="pwd-toggle-btn" data-toggle-password="loginPassword" aria-label="Şifreyi göster/gizle">
+                <i class="bi bi-eye"></i>
+            </button>
+        </div>
         <span asp-validation-for="Password" class="text-danger small"></span>
     </div>
 
-    <div class="form-check mb-3">
+    <div class="form-check mb-4">
         <input asp-for="RememberMe" class="form-check-input" />
-        <label asp-for="RememberMe" class="form-check-label small text-muted">Beni hatırla</label>
+        <label asp-for="RememberMe" class="form-check-label small" style="color:var(--auth-muted);">Oturumumu açık tut (Beni hatırla)</label>
     </div>
 
     <button type="submit" class="btn btn-postane">
-        <i class="bi bi-box-arrow-in-right me-1"></i> Giriş Yap
+        <i class="bi bi-box-arrow-in-right"></i> Giriş Yap
     </button>
 </form>
 
 <div class="auth-links">
-    Henüz hesabınız yok mu? <a asp-controller="Register" asp-action="SignUp">Kayıt Ol</a>
+    Henüz hesabınız yok mu? <a asp-controller="Register" asp-action="SignUp">Yeni Hesap Oluştur</a>
 </div>

@@ -5,7 +5,7 @@
 }
 
 <h1 class="auth-title">Hesap Oluştur</h1>
-<p class="auth-subtitle">Kurumsal mesajlaşmaya başlamak için bilgilerinizi girin.</p>
+<p class="auth-subtitle">Kurumsal mesajlaşmaya başlamak için bilgilerinizi eksiksiz doldurun.</p>
 
 <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 px-3 small" style="display:@(ViewData.ModelState.ErrorCount > 0 && ViewData.ModelState[string.Empty]?.Errors.Count > 0 ? "block" : "none")"></div>
 
@@ -25,30 +25,48 @@
 
     <div class="mb-3">
         <label asp-for="Username" class="form-label">Kullanıcı Adı</label>
-        <input asp-for="Username" class="form-control" placeholder="ahmetyilmaz" />
+        <div class="input-icon-wrap">
+            <i class="bi bi-at input-leading-icon"></i>
+            <input asp-for="Username" class="form-control" placeholder="ahmetyilmaz" />
+        </div>
         <span asp-validation-for="Username" class="text-danger small"></span>
     </div>
 
     <div class="mb-3">
         <label asp-for="Email" class="form-label">E-posta Adresi</label>
-        <input asp-for="Email" type="email" class="form-control" placeholder="ahmet@ornek.com" />
+        <div class="input-icon-wrap">
+            <i class="bi bi-envelope input-leading-icon"></i>
+            <input asp-for="Email" type="email" class="form-control" placeholder="ahmet@zelora.com" />
+        </div>
         <span asp-validation-for="Email" class="text-danger small"></span>
     </div>
 
     <div class="mb-3">
         <label asp-for="Password" class="form-label">Şifre</label>
-        <input asp-for="Password" type="password" class="form-control" placeholder="En az 6 karakter (büyük, küçük harf, rakam)" />
+        <div class="input-icon-wrap">
+            <i class="bi bi-lock input-leading-icon"></i>
+            <input asp-for="Password" id="regPassword" type="password" class="form-control has-toggle" placeholder="En az 6 karakter (büyük, küçük, rakam)" />
+            <button type="button" class="pwd-toggle-btn" data-toggle-password="regPassword" aria-label="Şifreyi göster/gizle">
+                <i class="bi bi-eye"></i>
+            </button>
+        </div>
         <span asp-validation-for="Password" class="text-danger small"></span>
     </div>
 
-    <div class="mb-3">
+    <div class="mb-4">
         <label asp-for="ConfirmPassword" class="form-label">Şifre Tekrar</label>
-        <input asp-for="ConfirmPassword" type="password" class="form-control" placeholder="Şifrenizi tekrar girin" />
+        <div class="input-icon-wrap">
+            <i class="bi bi-shield-lock input-leading-icon"></i>
+            <input asp-for="ConfirmPassword" id="regConfirmPassword" type="password" class="form-control has-toggle" placeholder="Şifrenizi tekrar girin" />
+            <button type="button" class="pwd-toggle-btn" data-toggle-password="regConfirmPassword" aria-label="Şifreyi göster/gizle">
+                <i class="bi bi-eye"></i>
+            </button>
+        </div>
         <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
     </div>
 
     <button type="submit" class="btn btn-postane">
-        <i class="bi bi-person-plus me-1"></i> Kayıt Ol
+        <i class="bi bi-person-plus"></i> Hesabı Oluştur
     </button>
 </form>
 

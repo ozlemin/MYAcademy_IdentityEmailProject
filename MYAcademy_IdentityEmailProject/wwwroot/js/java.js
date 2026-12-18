@@ -1,10 +1,52 @@
 ﻿/* =========================================================
-   Postane — Arayüz etkileşimleri (Backend AJAX entegreli)
+   Zelora — Arayüz etkileşimleri (Backend AJAX entegreli)
    ========================================================= */
 
 document.addEventListener('DOMContentLoaded', function () {
     // Bootstrap tooltip'lerini başlat
     document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => new bootstrap.Tooltip(el));
+
+    // Aydınlık / Karanlık Tema Geçişi (tek merkezden)
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    const themeToggleIcon = document.getElementById('themeToggleIcon');
+    const themeToggleText = document.getElementById('themeToggleText');
+    const themeButtons = document.querySelectorAll('.theme-option');
+
+    function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        localStorage.setItem('postane-theme', theme);
+
+        if (themeToggleIcon && themeToggleText) {
+            if (theme === 'dark') {
+                themeToggleIcon.className = 'bi bi-sun';
+                themeToggleText.textContent = 'Aydınlık';
+            } else {
+                themeToggleIcon.className = 'bi bi-moon-stars';
+                themeToggleText.textContent = 'Karanlık';
+            }
+        }
+
+        themeButtons.forEach(button => {
+            button.classList.toggle('active', button.dataset.theme === theme);
+        });
+
+        window.dispatchEvent(new CustomEvent('postane-theme-changed', { detail: { theme: theme } }));
+    }
+
+    applyTheme(localStorage.getItem('postane-theme') || 'light');
+
+    if (themeToggleBtn) {
+        themeToggleBtn.addEventListener('click', function () {
+            const current = document.documentElement.getAttribute('data-theme') || 'light';
+            applyTheme(current === 'dark' ? 'light' : 'dark');
+        });
+    }
+
+    themeButtons.forEach(button => {
+        button.addEventListener('click', function () {
+            applyTheme(this.dataset.theme);
+        });
+    });
 
     // Sidebar aç / kapat
     const sidebarToggle = document.getElementById('sidebarToggle');
@@ -25,32 +67,6 @@ document.addEventListener('DOMContentLoaded', function () {
             document.body.classList.remove('sidebar-open');
         });
     }
-
-    // Aydınlık / Karanlık tema yönetimi
-    const themeButtons = document.querySelectorAll('.theme-option');
-
-    function applyTheme(theme) {
-        document.documentElement.setAttribute('data-theme', theme);
-        localStorage.setItem('postane-theme', theme);
-
-        themeButtons.forEach(button => {
-            button.classList.toggle(
-                'active',
-                button.dataset.theme === theme
-            );
-        });
-    }
-
-    // Daha önce seçilen temayı yükle
-    const savedTheme = localStorage.getItem('postane-theme') || 'light';
-    applyTheme(savedTheme);
-
-    // Tema seçeneklerine tıklama
-    themeButtons.forEach(button => {
-        button.addEventListener('click', function () {
-            applyTheme(this.dataset.theme);
-        });
-    });
     const mailList = document.getElementById('mailList');
     if (!mailList) return; // Dashboard, Profil, CreateMessage, MessageDetail gibi sayfalarda çık
 
