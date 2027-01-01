@@ -18,13 +18,23 @@ namespace MYAcademy_IdentityEmailProject.Services
 
         public async Task SendEmailAsync(string toEmail, string toName, string subject, string body, bool isHtml = false)
         {
-            if (string.IsNullOrWhiteSpace(_smtpSettings.SenderEmail) || string.IsNullOrWhiteSpace(_smtpSettings.Password))
+            var senderEmail = _smtpSettings.SenderEmail?.Trim() ?? string.Empty;
+            var appPassword = (_smtpSettings.Password ?? string.Empty).Replace(" ", string.Empty).Trim();
+
+            if (string.IsNullOrWhiteSpace(senderEmail) || string.IsNullOrWhiteSpace(appPassword))
             {
-                throw new InvalidOperationException("SMTP bilgileri tanımlanmamış. Lütfen SmtpSettings ayarlarını User Secrets veya appsettings.Development.json üzerinden girin.");
+                throw new InvalidOperationException(
+                    "SMTP bilgileri tanımlanmamış. Lütfen appsettings.Development.json veya User Secrets içine SenderEmail ve 16 haneli Google Uygulama Şifresini girin.");
+            }
+
+            if (_smtpSettings.Host.Contains("gmail.com", StringComparison.OrdinalIgnoreCase) && appPassword.Length != 16)
+            {
+                throw new InvalidOperationException(
+                    "Gmail SMTP normal şifrenizi kabul etmez. Lütfen Google Hesabınızdan (myaccount.google.com/apppasswords) 16 karakterli bir Uygulama Şifresi oluşturup appsettings.Development.json içindeki Password alanına yazın.");
             }
 
             var mimeMessage = new MimeMessage();
-            mimeMessage.From.Add(new MailboxAddress(_smtpSettings.SenderName, _smtpSettings.SenderEmail));
+            mimeMessage.From.Add(new MailboxAddress(_smtpSettings.SenderName, senderEmail));
             mimeMessage.To.Add(new MailboxAddress(toName, toEmail));
             mimeMessage.Subject = subject;
 
@@ -40,10 +50,22 @@ namespace MYAcademy_IdentityEmailProject.Services
             mimeMessage.Body = bodyBuilder.ToMessageBody();
 
             using var smtpClient = new SmtpClient();
-            await smtpClient.ConnectAsync(_smtpSettings.Host, _smtpSettings.Port, SecureSocketOptions.StartTls);
-            await smtpClient.AuthenticateAsync(_smtpSettings.SenderEmail, _smtpSettings.Password);
-            await smtpClient.SendAsync(mimeMessage);
-            await smtpClient.DisconnectAsync(true);
+            try
+            {
+                var socketOption = _smtpSettings.Port == 465
+                    ? SecureSocketOptions.SslOnConnect
+                    : SecureSocketOptions.StartTls;
+
+                await smtpClient.ConnectAsync(_smtpSettings.Host, _smtpSettings.Port, socketOption);
+                await smtpClient.AuthenticateAsync(senderEmail, appPassword);
+                await smtpClient.SendAsync(mimeMessage);
+                await smtpClient.DisconnectAsync(true);
+            }
+            catch (AuthenticationException)
+            {
+                throw new InvalidOperationException(
+                    "Gmail kimlik doğrulaması başarısız oldu. Gönderici e-posta adresinizi ve 16 karakterli Google Uygulama Şifrenizi kontrol edin (normal hesap şifresi çalışmaz).");
+            }
         }
     }
 }

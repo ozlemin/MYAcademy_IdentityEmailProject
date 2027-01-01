@@ -339,6 +339,19 @@ namespace MYAcademy_IdentityEmailProject.Controllers
             return View("FolderList", model);
         }
 
+        private async Task<List<(string Email, string FullName)>> GetSuggestedRecipientsAsync(string currentEmail)
+        {
+            var users = await _userManager.Users
+                .Where(u => u.Email != null && u.Email != currentEmail)
+                .OrderBy(u => u.Name)
+                .Select(u => new { u.Email, u.Name, u.Surname })
+                .ToListAsync();
+
+            return users
+                .Select(u => (u.Email!, $"{u.Name} {u.Surname}".Trim()))
+                .ToList();
+        }
+
         [HttpGet]
         public async Task<IActionResult> CreateMessage(int? draftId, int? replyToId, int? forwardId)
         {
@@ -349,7 +362,8 @@ namespace MYAcademy_IdentityEmailProject.Controllers
             var model = new CreateMessageViewModel
             {
                 CategoryId = categories.FirstOrDefault()?.CategoryId,
-                AvailableCategories = categories
+                AvailableCategories = categories,
+                SuggestedRecipients = await GetSuggestedRecipientsAsync(user.Email)
             };
 
             if (draftId.HasValue)
@@ -403,6 +417,7 @@ namespace MYAcademy_IdentityEmailProject.Controllers
             if (user?.Email == null) return RedirectToAction("SignIn", "Login");
 
             model.AvailableCategories = await GetRequiredCategoriesAsync();
+            model.SuggestedRecipients = await GetSuggestedRecipientsAsync(user.Email);
             var isDraft = string.Equals(model.ActionType, "draft", StringComparison.OrdinalIgnoreCase);
 
             if (!isDraft && string.IsNullOrWhiteSpace(model.ReceiverEmail))

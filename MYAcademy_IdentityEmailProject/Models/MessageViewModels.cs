@@ -83,5 +83,6 @@ namespace MYAcademy_IdentityEmailProject.Models
         public int? CategoryId { get; set; }
         public string ActionType { get; set; } = "send";
         public List<Category> AvailableCategories { get; set; } = new();
+        public List<(string Email, string FullName)> SuggestedRecipients { get; set; } = new();
     }
 }

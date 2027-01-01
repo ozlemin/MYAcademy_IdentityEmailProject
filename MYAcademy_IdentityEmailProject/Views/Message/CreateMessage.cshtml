@@ -24,7 +24,14 @@
             <div class="row g-3 mb-3">
                 <div class="col-md-8">
                     <label asp-for="ReceiverEmail" class="form-label fw-semibold">Alıcı E-posta</label>
-                    <input asp-for="ReceiverEmail" type="email" class="form-control" placeholder="ornek@mail.com" />
+                    <input asp-for="ReceiverEmail" type="email" list="registeredUsersList" class="form-control" placeholder="Kayıtlı kullanıcı seçin veya e-posta yazın..." autocomplete="off" />
+                    <datalist id="registeredUsersList">
+                        @foreach (var recipient in Model.SuggestedRecipients)
+                        {
+                            <option value="@recipient.Email">@recipient.FullName</option>
+                        }
+                    </datalist>
+                    <div class="form-text">Mesajlar Zelora sistem içi gönderilir; yazmaya başlayınca kayıtlı alıcılar listelenir.</div>
                     <span asp-validation-for="ReceiverEmail" class="text-danger small"></span>
                 </div>
                 <div class="col-md-4">
