@@ -1,77 +1,613 @@
 @model CreateMessageViewModel
+
 @{
     ViewData["Title"] = Model.MessageId.HasValue ? "Taslağı Düzenle" : "Yeni Mesaj";
     Layout = "~/Views/MessageLayout/Index.cshtml";
 }
 
-<main class="inbox-container">
-    <div class="inbox-header">
+<main class="inbox-container compose-page">
+
+    <div class="compose-header">
         <div>
-            <h1 class="inbox-title">@(Model.MessageId.HasValue ? "Taslağı Düzenle" : "Yeni Mesaj Oluştur")</h1>
-            <p class="inbox-subtitle">Sistem içi kullanıcıya mesaj gönderin veya daha sonra göndermek üzere taslak kaydedin.</p>
+            <div class="compose-breadcrumb">
+                <i class="bi bi-envelope-paper"></i>
+                <span>Mesajlar</span>
+                <i class="bi bi-chevron-right"></i>
+                <span>Yeni Mesaj</span>
+            </div>
+
+            <h1 class="compose-title">
+                @(Model.MessageId.HasValue ? "Taslağı Düzenle" : "Yeni Mesaj Oluştur")
+            </h1>
+
+            <p class="compose-subtitle">
+                Mesajınızı hazırlayın ve Zelora üzerinden güvenle gönderin.
+            </p>
         </div>
-        <a asp-controller="Message" asp-action="Inbox" class="btn btn-app btn-app-light d-inline-flex align-items-center gap-2 text-decoration-none">
-            <i class="bi bi-arrow-left"></i> Gelen Kutusuna Dön
+
+        <a asp-controller="Message"
+           asp-action="Inbox"
+           class="compose-back">
+            <i class="bi bi-arrow-left"></i>
+            Gelen Kutusu
         </a>
     </div>
 
-    <section class="inbox-panel p-4">
-        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 px-3 small" style="display:@(ViewData.ModelState.ErrorCount > 0 && ViewData.ModelState[string.Empty]?.Errors.Count > 0 ? "block" : "none")"></div>
+    <section class="compose-card">
 
-        <form method="post" asp-controller="Message" asp-action="CreateMessage">
-            <input type="hidden" asp-for="MessageId" />
+        <div class="compose-card-header">
+            <div class="compose-icon">
+                <i class="bi bi-pencil-square"></i>
+            </div>
 
-            <div class="row g-3 mb-3">
-                <div class="col-md-8">
-                    <label asp-for="ReceiverEmail" class="form-label fw-semibold">Alıcı E-posta</label>
-                    <input asp-for="ReceiverEmail" type="email" list="registeredUsersList" class="form-control" placeholder="Kayıtlı kullanıcı seçin veya e-posta yazın..." autocomplete="off" />
-                    <datalist id="registeredUsersList">
-                        @foreach (var recipient in Model.SuggestedRecipients)
-                        {
-                            <option value="@recipient.Email">@recipient.FullName</option>
-                        }
-                    </datalist>
-                    <div class="form-text">Mesajlar Zelora sistem içi gönderilir; yazmaya başlayınca kayıtlı alıcılar listelenir.</div>
-                    <span asp-validation-for="ReceiverEmail" class="text-danger small"></span>
+            <div>
+                <h2>Mesaj Detayları</h2>
+                <p>Alıcı ve mesaj bilgilerinizi girin.</p>
+            </div>
+        </div>
+
+        <div class="compose-card-body">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="alert alert-danger py-2 px-3 small"
+                 style="display:@(ViewData.ModelState.ErrorCount > 0 && ViewData.ModelState[string.Empty]?.Errors.Count > 0 ? "block" : "none")">
+            </div>
+
+            <form method="post"
+                  asp-controller="Message"
+                  asp-action="CreateMessage">
+
+                <input type="hidden" asp-for="MessageId" />
+
+                <!-- ALICI VE KATEGORİ -->
+                <div class="compose-row">
+
+                    <div class="compose-field compose-recipient">
+                        <label asp-for="ReceiverEmail" class="compose-label">
+                            Alıcı E-posta
+                            <span class="required-star">*</span>
+                        </label>
+
+                        <div class="compose-input-wrapper">
+                            <i class="bi bi-person"></i>
+
+                            <input asp-for="ReceiverEmail"
+                                   type="email"
+                                   list="registeredUsersList"
+                                   class="form-control compose-input"
+                                   placeholder="ornek@mail.com"
+                                   autocomplete="off" />
+                        </div>
+
+                        <datalist id="registeredUsersList">
+                            @foreach (var recipient in Model.SuggestedRecipients)
+                            {
+                                <option value="@recipient.Email">@recipient.FullName</option>
+                            }
+                        </datalist>
+
+                        <span asp-validation-for="ReceiverEmail"
+                              class="text-danger small">
+                        </span>
+
+                        <small class="compose-help">
+                            <i class="bi bi-info-circle"></i>
+                            Kayıtlı kullanıcıların e-posta adreslerini seçebilirsiniz.
+                        </small>
+                    </div>
+
+                    <div class="compose-field compose-category">
+                        <label asp-for="CategoryId" class="compose-label">
+                            Kategori
+                        </label>
+
+                        <div class="compose-input-wrapper">
+                            <i class="bi bi-tag"></i>
+
+                            <select asp-for="CategoryId"
+                                    class="form-select compose-input">
+                                @foreach (var cat in Model.AvailableCategories)
+                                {
+                                    <option value="@cat.CategoryId">
+                                        @cat.CategoryName
+                                    </option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+
                 </div>
-                <div class="col-md-4">
-                    <label asp-for="CategoryId" class="form-label fw-semibold">Etiket</label>
-                    <select asp-for="CategoryId" class="form-select">
-                        @foreach (var cat in Model.AvailableCategories)
-                        {
-                            <option value="@cat.CategoryId">@cat.CategoryName</option>
-                        }
-                    </select>
+
+                <!-- KONU -->
+                <div class="compose-field compose-subject-field">
+                    <label asp-for="Subject" class="compose-label">
+                        Konu
+                        <span class="required-star">*</span>
+                    </label>
+
+                    <div class="compose-input-wrapper">
+                        <i class="bi bi-chat-left-text"></i>
+
+                        <input asp-for="Subject"
+                               class="form-control compose-input"
+                               placeholder="Mesajınızın konusunu yazın..." />
+                    </div>
+
+                    <span asp-validation-for="Subject"
+                          class="text-danger small">
+                    </span>
                 </div>
-            </div>
 
-            <div class="mb-3">
-                <label asp-for="Subject" class="form-label fw-semibold">Konu</label>
-                <input asp-for="Subject" class="form-control" placeholder="Mesaj konusunu yazın..." />
-                <span asp-validation-for="Subject" class="text-danger small"></span>
-            </div>
+                <!-- MESAJ -->
+                <div class="compose-field">
+                    <div class="compose-message-heading">
+                        <label asp-for="MessageDetail" class="compose-label">
+                            Mesaj İçeriği
+                            <span class="required-star">*</span>
+                        </label>
 
-            <div class="mb-4">
-                <label asp-for="MessageDetail" class="form-label fw-semibold">Mesaj İçeriği</label>
-                <textarea asp-for="MessageDetail" rows="8" class="form-control" placeholder="Mesajınızı buraya yazın..."></textarea>
-                <span asp-validation-for="MessageDetail" class="text-danger small"></span>
-            </div>
+                        <span class="compose-counter">
+                            <span id="messageCount">0</span> karakter
+                        </span>
+                    </div>
 
-            <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center">
-                <div class="d-flex gap-2">
-                    <button type="submit" name="ActionType" value="send" class="btn btn-postane-primary px-4">
-                        <i class="bi bi-send me-1"></i> Gönder
-                    </button>
-                    <button type="submit" name="ActionType" value="draft" formnovalidate class="btn btn-outline-secondary px-3">
-                        <i class="bi bi-file-earmark-text me-1"></i> Taslak Kaydet
-                    </button>
+                    <textarea asp-for="MessageDetail"
+                              id="messageDetail"
+                              rows="9"
+                              maxlength="5000"
+                              class="form-control compose-textarea"
+                              placeholder="Mesajınızı buraya yazın..."></textarea>
+
+                    <span asp-validation-for="MessageDetail"
+                          class="text-danger small">
+                    </span>
+
+                    <div class="compose-editor-footer">
+                        <span>
+                            <i class="bi bi-shield-check"></i>
+                            Mesajınız Zelora üzerinden iletilir.
+                        </span>
+
+                        <span>En fazla 5000 karakter</span>
+                    </div>
                 </div>
-                <a asp-controller="Message" asp-action="Inbox" class="btn btn-light border">İptal</a>
-            </div>
-        </form>
+
+                <!-- BUTONLAR -->
+                <div class="compose-actions">
+
+                    <div class="compose-actions-left">
+
+                        <button type="submit"
+                                name="ActionType"
+                                value="send"
+                                class="compose-send-btn">
+                            <i class="bi bi-send-fill"></i>
+                            Mesajı Gönder
+                        </button>
+
+                        <button type="submit"
+                                name="ActionType"
+                                value="draft"
+                                formnovalidate
+                                class="compose-draft-btn">
+                            <i class="bi bi-file-earmark-text"></i>
+                            Taslak Kaydet
+                        </button>
+
+                    </div>
+
+                    <a asp-controller="Message"
+                       asp-action="Inbox"
+                       class="compose-cancel-btn">
+                        İptal
+                    </a>
+
+                </div>
+
+            </form>
+        </div>
     </section>
+
 </main>
+
+<style>
+    .compose-page {
+        max-width: 100%;
+        padding-bottom: 25px;
+    }
+
+    .compose-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .compose-breadcrumb {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--text-muted, #9292a5);
+        font-size: 11px;
+        margin-bottom: 8px;
+    }
+
+    .compose-title {
+        font-size: 22px;
+        font-weight: 700;
+        color: var(--text-primary, #25243a);
+        margin: 0 0 5px;
+    }
+
+    .compose-subtitle {
+        color: var(--text-muted, #9292a5);
+        font-size: 12px;
+        margin: 0;
+    }
+
+    .compose-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 13px;
+        border: 1px solid var(--border-color, #e8e6ef);
+        border-radius: 9px;
+        color: var(--text-primary, #343247);
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 600;
+        transition: .2s;
+        white-space: nowrap;
+    }
+
+        .compose-back:hover {
+            border-color: #7650D9;
+            color: #7650D9;
+        }
+
+    .compose-card {
+        background: var(--card-bg, #fff);
+        border: 1px solid var(--border-color, #e9e7ef);
+        border-radius: 13px;
+        overflow: hidden;
+    }
+
+    .compose-card-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 17px 20px;
+        border-bottom: 1px solid var(--border-color, #e9e7ef);
+    }
+
+    .compose-icon {
+        width: 38px;
+        height: 38px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        background: rgba(118, 80, 217, .12);
+        color: #7650D9;
+        font-size: 17px;
+    }
+
+    .compose-card-header h2 {
+        color: var(--text-primary, #25243a);
+        font-size: 14px;
+        font-weight: 700;
+        margin: 0 0 3px;
+    }
+
+    .compose-card-header p {
+        color: var(--text-muted, #9292a5);
+        font-size: 11px;
+        margin: 0;
+    }
+
+    .compose-card-body {
+        padding: 22px;
+    }
+
+    .compose-row {
+        display: grid;
+        grid-template-columns: 1.6fr 1fr;
+        gap: 18px;
+    }
+
+    .compose-field {
+        margin-bottom: 19px;
+        min-width: 0;
+    }
+
+    .compose-label {
+        display: block;
+        color: var(--text-primary, #343247);
+        font-size: 12px;
+        font-weight: 650;
+        margin-bottom: 8px;
+    }
+
+    .required-star {
+        color: #e05270;
+    }
+
+    .compose-input-wrapper {
+        position: relative;
+    }
+
+        .compose-input-wrapper > i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9292a5;
+            font-size: 14px;
+            z-index: 2;
+        }
+
+    .compose-input {
+        width: 100%;
+        min-height: 42px;
+        padding: 9px 12px 9px 36px;
+        border: 1px solid var(--border-color, #e5e2ec);
+        border-radius: 8px;
+        background-color: var(--input-bg, #fff);
+        color: var(--text-primary, #343247);
+        font-size: 12px;
+        box-shadow: none;
+    }
+
+        .compose-input:focus,
+        .compose-textarea:focus {
+            border-color: #8b68e5;
+            box-shadow: 0 0 0 3px rgba(118, 80, 217, .10);
+            outline: none;
+        }
+
+        .compose-input::placeholder,
+        .compose-textarea::placeholder {
+            color: #a5a3b1;
+        }
+
+    .compose-help {
+        display: block;
+        color: var(--text-muted, #9292a5);
+        font-size: 10px;
+        margin-top: 7px;
+    }
+
+        .compose-help i {
+            margin-right: 3px;
+        }
+
+    .compose-subject-field {
+        margin-top: 2px;
+    }
+
+    .compose-message-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .compose-counter {
+        color: var(--text-muted, #9292a5);
+        font-size: 10px;
+        margin-bottom: 8px;
+    }
+
+    .compose-textarea {
+        display: block;
+        width: 100%;
+        min-height: 190px;
+        resize: vertical;
+        padding: 13px;
+        border: 1px solid var(--border-color, #e5e2ec);
+        border-radius: 8px;
+        background: var(--input-bg, #fff);
+        color: var(--text-primary, #343247);
+        font-size: 12px;
+        line-height: 1.7;
+        box-shadow: none;
+    }
+
+    .compose-editor-footer {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: 8px;
+        color: var(--text-muted, #9292a5);
+        font-size: 10px;
+    }
+
+        .compose-editor-footer i {
+            color: #7650D9;
+            margin-right: 3px;
+        }
+
+    .compose-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding-top: 17px;
+        margin-top: 7px;
+        border-top: 1px solid var(--border-color, #e9e7ef);
+    }
+
+    .compose-actions-left {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 9px;
+    }
+
+    .compose-send-btn,
+    .compose-draft-btn,
+    .compose-cancel-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 38px;
+        padding: 9px 15px;
+        border-radius: 8px;
+        font-size: 11px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+    .compose-send-btn {
+        color: #fff;
+        background: #7650D9;
+        border: 1px solid #7650D9;
+    }
+
+        .compose-send-btn:hover {
+            background: #6340bf;
+            border-color: #6340bf;
+        }
+
+    .compose-draft-btn {
+        color: var(--text-primary, #454257);
+        background: transparent;
+        border: 1px solid var(--border-color, #e5e2ec);
+    }
+
+        .compose-draft-btn:hover {
+            color: #7650D9;
+            border-color: #7650D9;
+        }
+
+    .compose-cancel-btn {
+        color: var(--text-muted, #9292a5);
+        border: 1px solid transparent;
+    }
+
+        .compose-cancel-btn:hover {
+            color: #e05270;
+        }
+
+    .compose-page .text-danger {
+        display: block;
+        font-size: 11px;
+        margin-top: 5px;
+    }
+
+    /* KARANLIK TEMA */
+    [data-theme="dark"] .compose-card {
+        background: #171321;
+        border-color: #302a3d;
+    }
+
+    [data-theme="dark"] .compose-card-header,
+    [data-theme="dark"] .compose-actions {
+        border-color: #302a3d;
+    }
+
+        [data-theme="dark"] .compose-title,
+        [data-theme="dark"] .compose-card-header h2,
+        [data-theme="dark"] .compose-label {
+            color: #f1eff8;
+        }
+
+    [data-theme="dark"] .compose-input,
+    [data-theme="dark"] .compose-textarea {
+        background: #100e19;
+        border-color: #383044;
+        color: #f1eff8;
+    }
+
+    [data-theme="dark"] .compose-back,
+    [data-theme="dark"] .compose-draft-btn {
+        color: #e5e0f0;
+        border-color: #383044;
+    }
+
+    [data-theme="dark"] .compose-breadcrumb,
+    [data-theme="dark"] .compose-subtitle,
+    [data-theme="dark"] .compose-help,
+    [data-theme="dark"] .compose-counter,
+    [data-theme="dark"] .compose-editor-footer {
+        color: #aaa3b9;
+    }
+
+    [data-theme="dark"] .compose-cancel-btn {
+        color: #aaa3b9;
+    }
+
+    @@media (max-width: 768px) {
+        .compose-header {
+            align-items: flex-start;
+        }
+
+        .compose-title {
+            font-size: 19px;
+        }
+
+        .compose-row {
+            grid-template-columns: 1fr;
+            gap: 0;
+        }
+
+        .compose-card-body {
+            padding: 16px;
+        }
+
+        .compose-actions {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .compose-actions-left {
+            width: 100%;
+        }
+
+        .compose-send-btn,
+        .compose-draft-btn {
+            flex: 1;
+        }
+
+        .compose-cancel-btn {
+            padding-left: 0;
+        }
+    }
+
+    @@media (max-width: 480px) {
+        .compose-header {
+            flex-direction: column;
+        }
+
+        .compose-back {
+            align-self: flex-start;
+        }
+
+        .compose-editor-footer {
+            flex-direction: column;
+        }
+    }
+</style>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const messageInput = document.getElementById("messageDetail");
+            const messageCount = document.getElementById("messageCount");
+
+            if (!messageInput || !messageCount) return;
+
+            function updateMessageCount() {
+                messageCount.textContent = messageInput.value.length;
+            }
+
+            messageInput.addEventListener("input", updateMessageCount);
+            updateMessageCount();
+        });
+    </script>
 }

@@ -42,9 +42,6 @@
             --radius-sm: 6px;
         }
 
-        /* =========================================================
-                   2. GENEL
-                   ========================================================= */
         * {
             box-sizing: border-box;
         }
@@ -63,9 +60,7 @@
             text-decoration: none;
         }
 
-        /* =========================================================
-                   3. SAYFA YERLEŞİMİ
-                   ========================================================= */
+      
         .error-page {
             display: flex;
             flex-direction: column;
@@ -73,7 +68,7 @@
             padding: 28px 40px;
         }
 
-        /* Logo (diğer sayfalardaki ile aynı) */
+      
         .brand {
             display: inline-flex;
             align-items: center;
@@ -109,7 +104,7 @@
             text-align: center;
         }
 
-        /* "4 ✉ 4" görseli */
+      
         .error-code {
             display: flex;
             align-items: center;
@@ -161,7 +156,7 @@
             color: var(--text-2);
         }
 
-        /* Butonlar (diğer sayfalarla aynı ölçüler) */
+      
         .error-actions {
             display: flex;
             flex-wrap: wrap;
@@ -236,7 +231,7 @@
                 color: var(--text);
             }
 
-        /* Yardımcı bağlantılar */
+       
         .helpful-links {
             width: 100%;
             margin-top: 40px;
@@ -295,9 +290,6 @@
             color: var(--text-muted);
         }
 
-        /* =========================================================
-                   4. RESPONSIVE
-                   ========================================================= */
         @@media (max-width: 575.98px) {
             .error-page {
                 padding: 20px 16px;
@@ -340,11 +332,6 @@
 </head>
 <body>
 
-    <!--
-        Error/NotFound.cshtml  (sidebar ve navbar yok)
-        MVC'de bu sayfa örneğin app.UseStatusCodePagesWithReExecute("/Error/{0}")
-        ile 404 durumunda gösterilebilir.
-    -->
     <div class="error-page">
 
         <a href="#" class="brand" aria-label="Postane ana sayfa">
@@ -376,12 +363,12 @@
             </p>
 
             <div class="error-actions">
-                <!-- MVC'de: asp-controller="Message" asp-action="Inbox" -->
+               
                 <a href="#" class="btn-primary-app">
                     <i class="bi bi-inbox"></i>
                     Gelen Kutusuna Dön
                 </a>
-                <!-- MVC'de: asp-controller="Dashboard" asp-action="Index" -->
+               
                 <a href="#" class="btn-outline-app">
                     <i class="bi bi-grid"></i>
                     Dashboard'a Git

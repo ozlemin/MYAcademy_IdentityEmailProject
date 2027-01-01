@@ -2,256 +2,840 @@
 @{
     ViewData["Title"] = "Profilim";
     Layout = "~/Views/MessageLayout/Index.cshtml";
+
     var fullName = $"{Model.Name} {Model.Surname}".Trim();
-    if (string.IsNullOrWhiteSpace(fullName)) fullName = Model.Username;
+    if (string.IsNullOrWhiteSpace(fullName))
+        fullName = Model.Username;
+
+    var filled = new[]
+    {
+        !string.IsNullOrWhiteSpace(Model.Name),
+        !string.IsNullOrWhiteSpace(Model.Surname),
+        !string.IsNullOrWhiteSpace(Model.PhoneNumber),
+        !string.IsNullOrWhiteSpace(Model.Description),
+        !string.IsNullOrWhiteSpace(Model.ImageUrl)
+    };
+
+    var completion = filled.Count(x => x) * 100 / filled.Length;
 }
 
-<main class="inbox-container">
+<style>
+    .profile-page {
+        --p-line: color-mix(in srgb, #7650D9 18%, transparent);
+        --p-tint: color-mix(in srgb, #7650D9 10%, transparent);
+        font-size: 13px;
+    }
+
+        .profile-page .inbox-header {
+            margin-bottom: 18px;
+        }
+
+        .profile-page .inbox-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .profile-page .inbox-subtitle {
+            font-size: 12.5px;
+            margin-bottom: 0;
+        }
+
+        .profile-page .inbox-panel {
+            border: 1px solid var(--p-line);
+            border-radius: 14px;
+            box-shadow: 0 5px 18px -14px rgba(76,48,142,.35);
+        }
+
+        .profile-page section.inbox-panel {
+            transition: border-color .2s, box-shadow .2s;
+        }
+
+            .profile-page section.inbox-panel:hover {
+                border-color: #7650D9;
+                box-shadow: 0 8px 22px -16px rgba(118,80,217,.5);
+            }
+
+        .profile-page .form-control {
+            min-height: 38px;
+            border-radius: 8px;
+            border-color: var(--p-line);
+            font-size: 12.5px;
+            padding: 8px 11px;
+        }
+
+        .profile-page textarea.form-control {
+            min-height: 82px;
+        }
+
+        .profile-page .form-control:focus {
+            border-color: #7650D9;
+            box-shadow: 0 0 0 3px var(--p-tint);
+        }
+
+        .profile-page .form-control[readonly] {
+            background: var(--surface-soft);
+            color: inherit;
+            opacity: .75;
+        }
+
+        .profile-page .form-label {
+            font-size: 12.5px;
+            margin-bottom: 6px;
+        }
+
+        .profile-page .input-group .form-control {
+            border-radius: 8px 0 0 8px;
+        }
+
+        .profile-page .input-group .btn {
+            border-color: var(--p-line);
+            color: inherit;
+            border-radius: 0 8px 8px 0;
+            padding: 6px 12px;
+        }
+
+        .profile-page .profile-drop {
+            position: relative;
+            border: 1.5px dashed var(--p-line);
+            border-radius: 11px;
+            background: var(--surface-soft);
+            padding: 17px !important;
+        }
+
+            .profile-page .profile-drop input {
+                position: absolute;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                opacity: 0;
+                cursor: pointer;
+            }
+
+            .profile-page .profile-drop:focus-within,
+            .profile-page .profile-drop:hover {
+                border-color: #7650D9;
+            }
+
+        .profile-page .btn-profile-outline {
+            border: 1px solid #7650D9;
+            color: inherit;
+            border-radius: 8px;
+            font-size: 12.5px;
+            font-weight: 600;
+        }
+
+            .profile-page .btn-profile-outline:hover {
+                background: #7650D9;
+                color: #fff;
+            }
+
+        .profile-page .btn-postane-primary {
+            font-size: 12.5px;
+            border-radius: 8px;
+        }
+
+        .profile-page .strength {
+            height: 5px;
+            border-radius: 8px;
+            background: var(--p-tint);
+            overflow: hidden;
+        }
+
+            .profile-page .strength span {
+                display: block;
+                height: 100%;
+                width: 0;
+                transition: width .2s;
+            }
+
+        .profile-page .security-row {
+            padding: 10px 12px;
+            border-radius: 9px;
+            background: var(--surface-soft);
+        }
+
+        .profile-page .profile-hero {
+            position: relative;
+            overflow: hidden;
+            border-radius: 18px;
+            color: #fff;
+            background: linear-gradient(125deg, #1E1535 0%, #4C308E 55%, #7650D9 100%);
+            box-shadow: 0 12px 28px -18px rgba(76,48,142,.65);
+        }
+
+        .profile-page .orb {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .profile-page .profile-ring {
+            width: 91px;
+            height: 91px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: none;
+        }
+
+        .profile-page .profile-stat {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 11px 13px;
+            border-radius: 11px;
+            background: rgba(255,255,255,.11);
+            border: 1px solid rgba(255,255,255,.18);
+            transition: transform .2s, background .2s;
+        }
+
+            .profile-page .profile-stat:hover {
+                transform: translateY(-2px);
+                background: rgba(255,255,255,.17);
+            }
+
+            .profile-page .profile-stat .fs-3 {
+                font-size: 21px !important;
+            }
+
+            .profile-page .profile-stat .fw-bold {
+                font-size: 21px !important;
+            }
+
+        .profile-page h2 .bi {
+            display: inline-flex;
+            width: 30px;
+            height: 30px;
+            align-items: center;
+            justify-content: center;
+            border-radius: 9px;
+            background: linear-gradient(135deg, #4C308E, #7650D9);
+            color: #fff !important;
+            font-size: 13px;
+        }
+
+        .profile-page .section-heading {
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .profile-page .badge {
+            font-size: 10.5px;
+            font-weight: 600;
+        }
+
+        .profile-page .small {
+            font-size: 11.5px !important;
+        }
+
+        .profile-page .btn {
+            font-size: 12px;
+        }
+
+    @@media (max-width: 768px) {
+        .profile-page .inbox-title {
+            font-size: 19px;
+        }
+
+        .profile-page .profile-hero {
+            border-radius: 14px;
+        }
+
+            .profile-page .profile-hero > .p-4 {
+                padding: 16px !important;
+            }
+
+        .profile-page .profile-ring {
+            width: 76px;
+            height: 76px;
+        }
+
+            .profile-page .profile-ring img,
+            .profile-page .profile-ring .user-avatar {
+                width: 66px !important;
+                height: 66px !important;
+                font-size: 23px !important;
+            }
+
+        .profile-page .inbox-panel {
+            padding: 16px !important;
+        }
+    }
+
+    @@media (prefers-reduced-motion: reduce) {
+        .profile-page .profile-stat,
+        .profile-page section.inbox-panel {
+            transition: none;
+        }
+    }
+</style>
+
+<main class="inbox-container profile-page">
+
     <div class="inbox-header">
         <div>
             <h1 class="inbox-title">Profil Yönetimi</h1>
-            <p class="inbox-subtitle">Hesap bilgilerinizi, profil fotoğrafınızı, e-posta imzanızı ve güvenlik ayarlarınızı yönetin.</p>
+            <p class="inbox-subtitle">
+                Hesap bilgilerinizi, profil fotoğrafınızı ve güvenlik ayarlarınızı yönetin.
+            </p>
         </div>
-        <a asp-controller="Dashboard" asp-action="Index" class="btn btn-app btn-app-light d-inline-flex align-items-center gap-2 text-decoration-none">
-            <i class="bi bi-arrow-left"></i> Dashboard'a Dön
+
+        <a asp-controller="Dashboard"
+           asp-action="Index"
+           class="btn btn-app btn-app-light d-inline-flex align-items-center gap-2 text-decoration-none">
+            <i class="bi bi-arrow-left"></i>
+            Dashboard'a Dön
         </a>
     </div>
 
-    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 px-3 small mb-3" style="display:@(ViewData.ModelState.ErrorCount > 0 && ViewData.ModelState[string.Empty]?.Errors.Count > 0 ? "block" : "none")"></div>
+    <div asp-validation-summary="ModelOnly"
+         class="alert alert-danger py-2 px-3 small mb-3"
+         style="display:@(ViewData.ModelState.ErrorCount > 0 && ViewData.ModelState[string.Empty]?.Errors.Count > 0 ? "block" : "none")">
+    </div>
 
-    @* Profil Üst Özet Kartı *@
-    <section class="inbox-panel mb-4 overflow-hidden">
-        <div style="height: 110px; background: linear-gradient(135deg, #1E1535 0%, #4C308E 55%, #7650D9 100%); position:relative;">
-            <div style="position:absolute; inset:0; background: radial-gradient(circle at 85% 30%, rgba(216,200,255,0.22), transparent 45%);"></div>
+    <section class="profile-hero p-3 mb-3">
+
+        <div class="orb"
+             style="width:230px;height:230px;right:-70px;top:-120px;background:radial-gradient(circle, rgba(216,200,255,.35), transparent 68%);">
         </div>
 
-        <div class="px-4 pb-4" style="margin-top: -42px; position:relative; z-index:1;">
-            <div class="d-flex flex-column flex-md-row align-items-start align-items-md-end justify-content-between gap-3">
-                <div class="d-flex align-items-end gap-3">
-                    <div class="position-relative">
-                        @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
-                        {
-                            <img id="profileAvatarPreview" src="@Model.ImageUrl" alt="@fullName" class="rounded-circle shadow-sm" style="width:88px;height:88px;object-fit:cover;border:4px solid var(--surface);background:var(--surface);" />
-                            <span id="profileInitialsFallback" class="user-avatar d-none shadow-sm" style="width:88px;height:88px;font-size:26px;border:4px solid var(--surface);">@Model.Initials</span>
-                        }
-                        else
-                        {
-                            <img id="profileAvatarPreview" src="" alt="@fullName" class="rounded-circle shadow-sm d-none" style="width:88px;height:88px;object-fit:cover;border:4px solid var(--surface);background:var(--surface);" />
-                            <span id="profileInitialsFallback" class="user-avatar shadow-sm" style="width:88px;height:88px;font-size:26px;border:4px solid var(--surface);">@Model.Initials</span>
-                        }
-                    </div>
+        <div class="position-relative d-flex flex-wrap align-items-center gap-3 mb-3">
 
-                    <div class="pb-1">
-                        <div class="d-flex flex-wrap align-items-center gap-2">
-                            <h2 class="h5 fw-bold mb-0">@fullName</h2>
-                            @if (Model.EmailConfirmed)
-                            {
-                                <span class="badge rounded-pill" style="background:rgba(16,185,129,.15);color:#10B981;font-size:11px;">
-                                    <i class="bi bi-patch-check-fill me-1"></i>Doğrulanmış Hesap
-                                </span>
-                            }
-                            else
-                            {
-                                <span class="badge rounded-pill" style="background:rgba(245,158,11,.15);color:#D97706;font-size:11px;">
-                                    <i class="bi bi-clock me-1"></i>Doğrulama Bekliyor
-                                </span>
-                            }
-                        </div>
-                        <div class="text-muted small mt-1">
-                            <span class="me-3"><i class="bi bi-at me-1"></i>@Model.Username</span>
-                            <span><i class="bi bi-envelope me-1"></i>@Model.Email</span>
-                        </div>
-                    </div>
+            <div class="profile-ring"
+                 title="Profil doluluğu: @completion%"
+                 style="background:conic-gradient(#D8C8FF 0 @(completion)%, rgba(255,255,255,.2) @(completion)% 100%);">
+
+                @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+                {
+                    <img id="profileAvatarPreview"
+                         src="@Model.ImageUrl"
+                         alt="@fullName"
+                         class="rounded-circle"
+                         style="width:79px;height:79px;object-fit:cover;background:#2B1D52;" />
+
+                    <span id="profileInitialsFallback"
+                          class="user-avatar d-none"
+                          style="width:79px;height:79px;font-size:25px;">
+                        @Model.Initials
+                    </span>
+                }
+                else
+                {
+                    <img id="profileAvatarPreview"
+                         src=""
+                         alt="@fullName"
+                         class="rounded-circle d-none"
+                         style="width:79px;height:79px;object-fit:cover;background:#2B1D52;" />
+
+                    <span id="profileInitialsFallback"
+                          class="user-avatar"
+                          style="width:79px;height:79px;font-size:25px;">
+                        @Model.Initials
+                    </span>
+                }
+
+            </div>
+
+            <div>
+                <h2 class="fw-bold mb-1 text-white" style="font-size:19px;">
+                    @fullName
+                </h2>
+
+                <div class="small d-flex flex-wrap gap-3" style="color:#E4DAFF;">
+                    <span><i class="bi bi-at me-1"></i>@Model.Username</span>
+                    <span><i class="bi bi-envelope me-1"></i>@Model.Email</span>
                 </div>
 
-                <div class="d-flex flex-wrap gap-2">
-                    <div class="px-3 py-2 rounded-3 border text-center" style="background:var(--surface-soft);min-width:92px;">
-                        <div class="fw-bold fs-6">@Model.InboxCount</div>
-                        <div class="text-muted" style="font-size:11px;">Gelen</div>
-                    </div>
-                    <div class="px-3 py-2 rounded-3 border text-center" style="background:var(--surface-soft);min-width:92px;">
-                        <div class="fw-bold fs-6">@Model.SendboxCount</div>
-                        <div class="text-muted" style="font-size:11px;">Gönderilen</div>
-                    </div>
-                    <div class="px-3 py-2 rounded-3 border text-center" style="background:var(--surface-soft);min-width:92px;">
-                        <div class="fw-bold fs-6">@Model.StarredCount</div>
-                        <div class="text-muted" style="font-size:11px;">Yıldızlı</div>
+                <div class="d-flex flex-wrap gap-2 mt-2">
+                    @if (Model.EmailConfirmed)
+                    {
+                        <span class="badge rounded-pill px-2 py-2"
+                              style="background:#fff;color:#047857;">
+                            <i class="bi bi-patch-check-fill me-1"></i>
+                            Doğrulanmış Hesap
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="badge rounded-pill px-2 py-2"
+                              style="background:#fff;color:#A14F06;">
+                            <i class="bi bi-clock me-1"></i>
+                            Doğrulama Bekliyor
+                        </span>
+                    }
+
+                    <span class="badge rounded-pill px-2 py-2 border border-light border-opacity-25">
+                        Profil %@completion tamamlandı
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="position-relative row g-2">
+
+            <div class="col-sm-4">
+                <div class="profile-stat">
+                    <i class="bi bi-inbox fs-3"></i>
+                    <div>
+                        <div class="fw-bold fs-3 lh-1">@Model.InboxCount</div>
+                        <div class="small" style="color:#E4DAFF;">Gelen</div>
                     </div>
                 </div>
             </div>
 
-            @if (!string.IsNullOrWhiteSpace(Model.Description))
-            {
-                <div class="mt-3 pt-3 border-top small text-muted">
-                    <i class="bi bi-quote me-1"></i>@Model.Description
+            <div class="col-sm-4">
+                <div class="profile-stat">
+                    <i class="bi bi-send fs-3"></i>
+                    <div>
+                        <div class="fw-bold fs-3 lh-1">@Model.SendboxCount</div>
+                        <div class="small" style="color:#E4DAFF;">Gönderilen</div>
+                    </div>
                 </div>
-            }
+            </div>
+
+            <div class="col-sm-4">
+                <div class="profile-stat">
+                    <i class="bi bi-star fs-3"></i>
+                    <div>
+                        <div class="fw-bold fs-3 lh-1">@Model.StarredCount</div>
+                        <div class="small" style="color:#E4DAFF;">Yıldızlı</div>
+                    </div>
+                </div>
+            </div>
+
         </div>
+
+        @if (!string.IsNullOrWhiteSpace(Model.Description))
+        {
+            <div class="position-relative mt-2 pt-2 small"
+                 style="border-top:1px solid rgba(255,255,255,.2);color:#E4DAFF;">
+                <i class="bi bi-quote me-1"></i>
+                @Model.Description
+            </div>
+        }
+
     </section>
 
-    <div class="row g-4">
-        @* Sol Kart: Kişisel Bilgiler & Fotoğraf *@
+    <div class="row g-3">
+
         <div class="col-lg-7">
-            <section class="inbox-panel p-4 h-100">
+
+            <section class="inbox-panel p-3 h-100">
+
                 <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
-                    <h2 class="h6 fw-bold mb-0"><i class="bi bi-person-vcard me-2" style="color:var(--sage-strong);"></i>Kişisel Bilgiler &amp; Fotoğraf</h2>
+
+                    <h2 class="section-heading mb-0">
+                        <i class="bi bi-person-vcard me-2" style="color:var(--sage-strong);"></i>
+                        Kişisel Bilgiler &amp; Fotoğraf
+                    </h2>
+
                     @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
                     {
-                        <form method="post" asp-controller="Profile" asp-action="RemoveProfileImage" class="m-0">
-                            <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Profil fotoğrafınız kaldırılsın mı?');">
-                                <i class="bi bi-trash3 me-1"></i>Fotoğrafı Kaldır
+                        <form method="post"
+                              asp-controller="Profile"
+                              asp-action="RemoveProfileImage"
+                              class="m-0">
+
+                            <button type="submit"
+                                    class="btn btn-sm btn-outline-danger"
+                                    onclick="return confirm('Profil fotoğrafınız kaldırılsın mı?');">
+                                <i class="bi bi-trash3 me-1"></i>
+                                Fotoğrafı Kaldır
                             </button>
                         </form>
                     }
+
                 </div>
 
-                <form method="post" asp-controller="Profile" asp-action="UpdateProfile" enctype="multipart/form-data">
-                    <div class="p-3 rounded-3 border mb-4" style="background:var(--surface-soft);">
-                        <label asp-for="ProfileImage" class="form-label fw-semibold mb-2">Profil Fotoğrafını Güncelle</label>
-                        <input asp-for="ProfileImage" id="profileImageInput" type="file" accept=".jpg,.jpeg,.png,.webp" class="form-control form-control-sm" />
-                        <span asp-validation-for="ProfileImage" class="text-danger small d-block mt-1"></span>
-                        <div class="form-text mt-1">JPG, PNG veya WEBP formatında, en fazla 2 MB yükleyebilirsiniz. Seçtiğiniz görsel üstte önizlenir.</div>
+                <form method="post"
+                      asp-controller="Profile"
+                      asp-action="UpdateProfile"
+                      enctype="multipart/form-data">
+
+                    <div class="mb-3">
+
+                        <div class="profile-drop text-center">
+
+                            <i class="bi bi-cloud-arrow-up fs-3"
+                               style="color:#7650D9;"></i>
+
+                            <div class="fw-semibold" id="profileFileName">
+                                Fotoğrafı buraya sürükleyin veya seçin
+                            </div>
+
+                            <div class="text-muted small">
+                                JPG, PNG veya WEBP · En fazla 2 MB
+                            </div>
+
+                            <input asp-for="ProfileImage"
+                                   id="profileImageInput"
+                                   type="file"
+                                   accept=".jpg,.jpeg,.png,.webp"
+                                   aria-label="Profil fotoğrafı seç" />
+
+                        </div>
+
+                        <span asp-validation-for="ProfileImage"
+                              class="text-danger small d-block mt-1"></span>
                     </div>
 
-                    <div class="row g-3 mb-3">
+                    <div class="row g-2 mb-3">
+
                         <div class="col-sm-6">
                             <label class="form-label fw-semibold">Kullanıcı Adı</label>
-                            <input type="text" class="form-control bg-light" value="@Model.Username" readonly />
+                            <input type="text"
+                                   class="form-control"
+                                   value="@Model.Username"
+                                   readonly />
                         </div>
+
                         <div class="col-sm-6">
                             <label class="form-label fw-semibold">E-posta Adresi</label>
-                            <input type="text" class="form-control bg-light" value="@Model.Email" readonly />
+                            <input type="text"
+                                   class="form-control"
+                                   value="@Model.Email"
+                                   readonly />
                         </div>
+
                     </div>
 
-                    <div class="row g-3 mb-3">
+                    <div class="row g-2 mb-3">
+
                         <div class="col-sm-6">
                             <label asp-for="Name" class="form-label fw-semibold">Ad</label>
-                            <input asp-for="Name" class="form-control" placeholder="Adınız" />
-                            <span asp-validation-for="Name" class="text-danger small"></span>
+                            <input asp-for="Name"
+                                   class="form-control"
+                                   placeholder="Adınız" />
+                            <span asp-validation-for="Name"
+                                  class="text-danger small"></span>
                         </div>
+
                         <div class="col-sm-6">
                             <label asp-for="Surname" class="form-label fw-semibold">Soyad</label>
-                            <input asp-for="Surname" class="form-control" placeholder="Soyadınız" />
-                            <span asp-validation-for="Surname" class="text-danger small"></span>
+                            <input asp-for="Surname"
+                                   class="form-control"
+                                   placeholder="Soyadınız" />
+                            <span asp-validation-for="Surname"
+                                  class="text-danger small"></span>
                         </div>
+
                     </div>
 
                     <div class="mb-3">
-                        <label asp-for="PhoneNumber" class="form-label fw-semibold">Telefon Numarası</label>
-                        <input asp-for="PhoneNumber" class="form-control" placeholder="+90 5xx xxx xx xx" />
-                        <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                        <label asp-for="PhoneNumber" class="form-label fw-semibold">
+                            Telefon Numarası
+                        </label>
+
+                        <input asp-for="PhoneNumber"
+                               class="form-control"
+                               placeholder="+90 5xx xxx xx xx" />
+
+                        <span asp-validation-for="PhoneNumber"
+                              class="text-danger small"></span>
                     </div>
 
-                    <div class="mb-4">
-                        <label asp-for="Description" class="form-label fw-semibold">Hakkımda / Kurumsal İmza</label>
-                        <textarea asp-for="Description" rows="3" class="form-control" placeholder="Ünvanınız, departmanınız veya kısa açıklamanız..."></textarea>
-                        <span asp-validation-for="Description" class="text-danger small"></span>
+                    <div class="mb-3">
+                        <label asp-for="Description" class="form-label fw-semibold">
+                            Hakkımda / Kurumsal İmza
+                        </label>
+
+                        <textarea asp-for="Description"
+                                  rows="3"
+                                  class="form-control"
+                                  placeholder="Ünvanınız, departmanınız veya kısa açıklamanız..."></textarea>
+
+                        <span asp-validation-for="Description"
+                              class="text-danger small"></span>
                     </div>
 
-                    <button type="submit" class="btn btn-postane-primary px-4 py-2">
-                        <i class="bi bi-check2-circle me-1"></i> Değişiklikleri Kaydet
+                    <button type="submit" class="btn btn-postane-primary px-3 py-2">
+                        <i class="bi bi-check2-circle me-1"></i>
+                        Değişiklikleri Kaydet
                     </button>
+
                 </form>
+
             </section>
+
         </div>
 
-        @* Sağ Kart: Şifre ve Hesap Güvenliği *@
         <div class="col-lg-5">
-            <div class="d-flex flex-column gap-4 h-100">
-                <section class="inbox-panel p-4">
-                    <h2 class="h6 fw-bold mb-3 pb-2 border-bottom"><i class="bi bi-shield-lock me-2" style="color:var(--sage-strong);"></i>Şifre Değiştir</h2>
 
-                    <form method="post" asp-controller="Profile" asp-action="ChangePassword">
+            <div class="d-flex flex-column gap-3 h-100">
+
+                <section class="inbox-panel p-3">
+
+                    <h2 class="section-heading mb-3 pb-2 border-bottom">
+                        <i class="bi bi-shield-lock me-2" style="color:var(--sage-strong);"></i>
+                        Şifre Değiştir
+                    </h2>
+
+                    <form method="post"
+                          asp-controller="Profile"
+                          asp-action="ChangePassword">
+
                         <div class="mb-3">
-                            <label asp-for="PasswordModel.CurrentPassword" class="form-label fw-semibold">Mevcut Şifre</label>
+                            <label asp-for="PasswordModel.CurrentPassword"
+                                   class="form-label fw-semibold">
+                                Mevcut Şifre
+                            </label>
+
                             <div class="input-group">
-                                <input asp-for="PasswordModel.CurrentPassword" id="pwdCurrent" type="password" class="form-control" />
-                                <button type="button" class="btn btn-outline-secondary" data-toggle-pwd="pwdCurrent" aria-label="Göster/Gizle"><i class="bi bi-eye"></i></button>
+                                <input asp-for="PasswordModel.CurrentPassword"
+                                       id="pwdCurrent"
+                                       type="password"
+                                       class="form-control" />
+
+                                <button type="button"
+                                        class="btn btn-outline-secondary"
+                                        data-toggle-pwd="pwdCurrent"
+                                        aria-label="Göster/Gizle">
+                                    <i class="bi bi-eye"></i>
+                                </button>
                             </div>
-                            <span asp-validation-for="PasswordModel.CurrentPassword" class="text-danger small"></span>
+
+                            <span asp-validation-for="PasswordModel.CurrentPassword"
+                                  class="text-danger small"></span>
                         </div>
 
                         <div class="mb-3">
-                            <label asp-for="PasswordModel.NewPassword" class="form-label fw-semibold">Yeni Şifre</label>
+                            <label asp-for="PasswordModel.NewPassword"
+                                   class="form-label fw-semibold">
+                                Yeni Şifre
+                            </label>
+
                             <div class="input-group">
-                                <input asp-for="PasswordModel.NewPassword" id="pwdNew" type="password" class="form-control" />
-                                <button type="button" class="btn btn-outline-secondary" data-toggle-pwd="pwdNew" aria-label="Göster/Gizle"><i class="bi bi-eye"></i></button>
+                                <input asp-for="PasswordModel.NewPassword"
+                                       id="pwdNew"
+                                       type="password"
+                                       class="form-control" />
+
+                                <button type="button"
+                                        class="btn btn-outline-secondary"
+                                        data-toggle-pwd="pwdNew"
+                                        aria-label="Göster/Gizle">
+                                    <i class="bi bi-eye"></i>
+                                </button>
                             </div>
-                            <span asp-validation-for="PasswordModel.NewPassword" class="text-danger small"></span>
+
+                            <span asp-validation-for="PasswordModel.NewPassword"
+                                  class="text-danger small"></span>
+
+                            <div class="strength mt-2">
+                                <span id="pwdStrengthBar"></span>
+                            </div>
+
+                            <div class="text-muted small mt-1"
+                                 id="pwdStrengthText"
+                                 aria-live="polite">
+                                En az 8 karakter, büyük harf, rakam ve sembol önerilir.
+                            </div>
                         </div>
 
-                        <div class="mb-4">
-                            <label asp-for="PasswordModel.ConfirmNewPassword" class="form-label fw-semibold">Yeni Şifre Tekrar</label>
+                        <div class="mb-3">
+                            <label asp-for="PasswordModel.ConfirmNewPassword"
+                                   class="form-label fw-semibold">
+                                Yeni Şifre Tekrar
+                            </label>
+
                             <div class="input-group">
-                                <input asp-for="PasswordModel.ConfirmNewPassword" id="pwdConfirm" type="password" class="form-control" />
-                                <button type="button" class="btn btn-outline-secondary" data-toggle-pwd="pwdConfirm" aria-label="Göster/Gizle"><i class="bi bi-eye"></i></button>
+                                <input asp-for="PasswordModel.ConfirmNewPassword"
+                                       id="pwdConfirm"
+                                       type="password"
+                                       class="form-control" />
+
+                                <button type="button"
+                                        class="btn btn-outline-secondary"
+                                        data-toggle-pwd="pwdConfirm"
+                                        aria-label="Göster/Gizle">
+                                    <i class="bi bi-eye"></i>
+                                </button>
                             </div>
-                            <span asp-validation-for="PasswordModel.ConfirmNewPassword" class="text-danger small"></span>
+
+                            <span asp-validation-for="PasswordModel.ConfirmNewPassword"
+                                  class="text-danger small"></span>
                         </div>
 
-                        <button type="submit" class="btn btn-outline-dark w-100 py-2">
-                            <i class="bi bi-key me-1"></i> Şifreyi Güncelle
+                        <button type="submit"
+                                class="btn btn-profile-outline w-100 py-2">
+                            <i class="bi bi-key me-1"></i>
+                            Şifreyi Güncelle
                         </button>
+
                     </form>
+
                 </section>
 
-                <section class="inbox-panel p-4 flex-grow-1">
-                    <h2 class="h6 fw-bold mb-3 pb-2 border-bottom"><i class="bi bi-shield-check me-2" style="color:var(--sage-strong);"></i>Hesap Güvenlik Özeti</h2>
+                <section class="inbox-panel p-3 flex-grow-1">
+
+                    <h2 class="section-heading mb-3 pb-2 border-bottom">
+                        <i class="bi bi-shield-check me-2" style="color:var(--sage-strong);"></i>
+                        Hesap Güvenlik Özeti
+                    </h2>
+
                     <ul class="list-unstyled small mb-0 d-grid gap-2">
-                        <li class="d-flex justify-content-between align-items-center py-1">
+
+                        <li class="security-row d-flex justify-content-between align-items-center">
                             <span class="text-muted">E-posta Doğrulama</span>
+
                             <span class="fw-semibold @(Model.EmailConfirmed ? "text-success" : "text-warning")">
                                 @(Model.EmailConfirmed ? "Onaylandı" : "Bekliyor")
                             </span>
                         </li>
-                        <li class="d-flex justify-content-between align-items-center py-1">
+
+                        <li class="security-row d-flex justify-content-between align-items-center">
                             <span class="text-muted">Hatalı Giriş Kilidi</span>
                             <span class="fw-semibold">Aktif (5 Deneme)</span>
                         </li>
-                        <li class="d-flex justify-content-between align-items-center py-1">
+
+                        <li class="security-row d-flex justify-content-between align-items-center">
                             <span class="text-muted">CSRF Form Koruması</span>
                             <span class="fw-semibold text-success">Etkin</span>
                         </li>
+
                     </ul>
+
                 </section>
+
             </div>
+
         </div>
+
     </div>
+
 </main>
 
 @section Scripts {
+
     <partial name="_ValidationScriptsPartial" />
+
     <script>
         (function () {
+
             const input = document.getElementById('profileImageInput');
             const preview = document.getElementById('profileAvatarPreview');
             const fallback = document.getElementById('profileInitialsFallback');
 
             if (input && preview && fallback) {
+
                 input.addEventListener('change', function () {
+
                     const file = this.files && this.files[0];
+
                     if (!file) return;
+
+                    const label = document.getElementById('profileFileName');
+
+                    const allowedTypes = [
+                        'image/jpeg',
+                        'image/png',
+                        'image/webp'
+                    ];
+
+                    if (!allowedTypes.includes(file.type)) {
+                        this.value = '';
+
+                        if (label)
+                            label.textContent = 'Geçersiz dosya türü seçtiniz.';
+
+                        return;
+                    }
+
+                    if (file.size > 2 * 1024 * 1024) {
+
+                        this.value = '';
+
+                        if (label)
+                            label.textContent = 'Dosya 2 MB sınırını aşıyor.';
+
+                        return;
+                    }
+
+                    if (label)
+                        label.textContent = file.name;
+
                     const reader = new FileReader();
+
                     reader.onload = function (e) {
                         preview.src = e.target.result;
                         preview.classList.remove('d-none');
                         fallback.classList.add('d-none');
                     };
+
                     reader.readAsDataURL(file);
                 });
             }
 
-            document.querySelectorAll('[data-toggle-pwd]').forEach(function (btn) {
-                btn.addEventListener('click', function () {
-                    const target = document.getElementById(btn.dataset.togglePwd);
-                    if (!target) return;
-                    const isHidden = target.type === 'password';
-                    target.type = isHidden ? 'text' : 'password';
-                    const icon = btn.querySelector('i');
-                    if (icon) icon.className = isHidden ? 'bi bi-eye-slash' : 'bi bi-eye';
+            const pwd = document.getElementById('pwdNew');
+            const bar = document.getElementById('pwdStrengthBar');
+            const strengthText = document.getElementById('pwdStrengthText');
+
+            if (pwd && bar && strengthText) {
+
+                const hint = strengthText.textContent;
+
+                const colors = [
+                    '#DC2626',
+                    '#DC2626',
+                    '#D97706',
+                    '#7650D9',
+                    '#10B981'
+                ];
+
+                const names = [
+                    'Çok zayıf',
+                    'Zayıf',
+                    'Orta',
+                    'İyi',
+                    'Güçlü'
+                ];
+
+                pwd.addEventListener('input', function () {
+
+                    const v = pwd.value;
+
+                    const score = [
+                        v.length >= 8,
+                        /[A-ZÇĞİÖŞÜ]/.test(v),
+                        /[0-9]/.test(v),
+                        /[^A-Za-z0-9çğıöşüÇĞİÖŞÜ]/.test(v)
+                    ].filter(Boolean).length;
+
+                    bar.style.width = (v ? Math.max(score, 1) * 25 : 0) + '%';
+                    bar.style.background = colors[score];
+
+                    strengthText.textContent = v
+                        ? 'Şifre gücü: ' + names[score]
+                        : hint;
                 });
+            }
+
+            document.querySelectorAll('[data-toggle-pwd]').forEach(function (btn) {
+
+                btn.addEventListener('click', function () {
+
+                    const target = document.getElementById(btn.dataset.togglePwd);
+
+                    if (!target) return;
+
+                    const isHidden = target.type === 'password';
+
+                    target.type = isHidden ? 'text' : 'password';
+
+                    const icon = btn.querySelector('i');
+
+                    if (icon) {
+                        icon.className = isHidden
+                            ? 'bi bi-eye-slash'
+                            : 'bi bi-eye';
+                    }
+
+                });
+
             });
+
         })();
     </script>
 }
